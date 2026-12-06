@@ -80,7 +80,7 @@ export const RESOURCES = {
     filters: [{ key: 'status', label: 'Statut', ...s(['active', 'upcoming', 'closed']) }],
     rowActions: ['edit', 'set_active', 'close'],
     customActions: {
-      set_active: { label: 'Définir comme année active', icon: 'check', confirm: "L'année active est utilisée par défaut dans toutes les pages." },
+      set_active: { label: 'Définir comme année active', icon: 'check', confirm: "L'année active est utilisée par défaut dans toutes les pages. Si une année précédente existait, les codes d’accès de tous les parents expirent : ils devront reprendre un nouveau code auprès de l’établissement." },
       close: { label: "Clôturer l'année", icon: 'lock', danger: true, confirm: 'Une année clôturée ne peut plus recevoir de notes ni d’absences.' },
     },
     form: [
@@ -704,11 +704,12 @@ export const RESOURCES = {
       { key: 'plan', label: 'Plan', optionsKey: 'plans' },
       { key: 'status', label: 'Statut', ...s(['active', 'trial', 'suspended']) },
     ],
-    rowActions: ['view', 'edit', 'resend-credentials', 'suspend', 'activate', 'delete'],
+    rowActions: ['view', 'edit', 'database', 'resend-credentials', 'suspend', 'activate', 'delete'],
     deleteWarning: 'Sa base de données (élèves, notes, paiements…), son domaine et son abonnement seront effacés. Cette action est irréversible : pensez à une sauvegarde.',
     customActions: {
       suspend: { label: 'Suspendre', icon: 'lock', danger: true, confirm: 'Les utilisateurs de ce tenant ne pourront plus se connecter.' },
       activate: { label: 'Activer', icon: 'unlock' },
+      database: { label: 'Base de données', icon: 'file' },
       'resend-credentials': { label: 'Renvoyer les identifiants', icon: 'mail', confirm: 'Un nouveau mot de passe est généré pour l’administrateur et lui est envoyé par e-mail ; l’ancien ne fonctionnera plus.' },
     },
     form: [

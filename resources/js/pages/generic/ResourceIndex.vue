@@ -92,6 +92,7 @@ async function onAction(key, row) {
       case 'view': return router.push(`${props.base}/${row.id}`);
       case 'edit': return router.push(`${props.base}/${row.id}/edit`);
       case 'subjects': return router.push(`${props.base}/${row.id}/subjects`);
+      case 'database': return router.push(`${props.base}/${row.id}/database`);
       case 'grades': return router.push({ path: props.gradesPath, query: { assessment: row.id } });
       case 'receipt': return openFile(paymentsApi.receiptPath(row.id));
       case 'download': return openFile(`/documents/${row.id}/download`);

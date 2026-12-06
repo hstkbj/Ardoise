@@ -53,6 +53,44 @@ class ParentAccessService
         $parent->user?->pushTokens()->delete();
     }
 
+    /**
+     * Expire tous les codes parents de l'école (changement d'année scolaire) : les parents sont déconnectés
+     * et doivent reprendre un nouveau code auprès de l'établissement. Les codes en clair sont effacés,
+     * pour qu'une fiche réimprimée ou une resynchronisation ne ressuscite pas un ancien code.
+     *
+     * @return int nombre de codes expirés
+     */
+    public function expireAll(string $reason = 'new_year'): int
+    {
+        $tenant = tenant() ?? throw new RuntimeException('Aucune école connectée.');
+
+        $expired = ParentAccessCode::where('tenant_id', $tenant->id)->whereNull('revoked_at')
+            ->update(['revoked_at' => now(), 'revoked_reason' => $reason]);
+
+        ParentProfile::with('user')->chunkById(200, function ($parents) {
+            foreach ($parents as $parent) {
+                $parent->user?->tokens()->delete();
+                $parent->user?->pushTokens()->delete();
+            }
+        });
+
+        ParentProfile::query()->update(['access_code' => null, 'access_code_generated_at' => null]);
+
+        return $expired;
+    }
+
+    /** Code reconnu mais expiré avec une année scolaire : permet d'afficher un message précis au parent. */
+    public function findExpired(string $input): ?ParentAccessCode
+    {
+        if (! AccessCode::isWellFormed($input, config('ardoise.parent_codes.length'))) {
+            return null;
+        }
+
+        return ParentAccessCode::where('code_hash', AccessCode::hash($input, $this->key()))
+            ->where('revoked_reason', 'new_year')
+            ->first();
+    }
+
     public function find(string $input): ?ParentAccessCode
     {
         if (! AccessCode::isWellFormed($input, config('ardoise.parent_codes.length'))) {

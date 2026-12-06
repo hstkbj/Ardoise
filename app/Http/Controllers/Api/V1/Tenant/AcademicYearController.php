@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\V1\Tenant;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\AcademicYearResource;
 use App\Models\Tenant\AcademicYear;
+use App\Services\ParentAccessService;
 use App\Models\Tenant\ActivityLog;
 use App\Support\ListQuery;
 use Illuminate\Http\JsonResponse;
@@ -71,14 +72,20 @@ class AcademicYearController extends Controller
         $this->authorize('academic_years.update');
         abort_if($academicYear->isClosed(), 422, 'Une année clôturée ne peut pas redevenir active.');
 
+        // Changement d'année : si l'école avait déjà une année active ou clôturée, les codes parents expirent
+        $changes = $academicYear->status !== 'active'
+            && AcademicYear::whereKeyNot($academicYear->id)->whereIn('status', ['active', 'closed'])->exists();
+
         DB::connection('tenant')->transaction(function () use ($academicYear) {
             AcademicYear::where('status', 'active')->whereKeyNot($academicYear->id)->update(['status' => 'upcoming']);
             $academicYear->update(['status' => 'active']);
         });
 
-        ActivityLog::record('academic_year.activated', $academicYear);
+        $expired = $changes ? app(ParentAccessService::class)->expireAll('new_year') : 0;
 
-        return new AcademicYearResource($academicYear->loadCount('terms'));
+        ActivityLog::record('academic_year.activated', $academicYear, ['parent_codes_expired' => $expired]);
+
+        return (new AcademicYearResource($academicYear->loadCount('terms')))->additional(['meta' => ['parent_codes_expired' => $expired]]);
     }
 
     public function close(AcademicYear $academicYear): AcademicYearResource

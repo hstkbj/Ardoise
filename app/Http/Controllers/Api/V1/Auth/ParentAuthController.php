@@ -35,6 +35,10 @@ class ParentAuthController extends Controller
         $entry = $this->codes->find($data['code']);
         $invalid = ValidationException::withMessages(['code' => 'Code invalide. Vérifiez-le ou contactez l’établissement.']);
 
+        if (! $entry && $this->codes->findExpired($data['code'])) {
+            throw ValidationException::withMessages(['code' => 'Ce code a expiré avec la nouvelle année scolaire. Demandez votre nouveau code à l’établissement.']);
+        }
+
         // Sur un sous-domaine d'école, le code doit appartenir à cette école
         if (! $entry || (tenant() && tenant()->id !== $entry->tenant_id)) {
             throw $invalid;

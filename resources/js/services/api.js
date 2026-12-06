@@ -177,6 +177,11 @@ export const platformApi = {
   tenantAction: (id, action) => http.post(`/platform/tenants/${id}/${action}`).then((r) => r.data),
   resendCredentials: (id) => http.post(`/platform/tenants/${id}/resend-credentials`).then((r) => r.data),
   tenantStats: (id) => http.get(`/platform/tenants/${id}/stats`).then(data),
+  /** Explorateur de la base d'une école : tables, lignes paginées, exports (lecture seule) */
+  databaseTables: (id) => http.get(`/platform/tenants/${id}/database`).then((r) => r.data),
+  databaseRows: (id, table, params) => http.get(`/platform/tenants/${id}/database/${table}`, { params }).then((r) => ({ ...r.data.data, meta: r.data.meta })),
+  databaseExportPath: (id) => `/platform/tenants/${id}/database/export`,
+  databaseTableExportPath: (id, table) => `/platform/tenants/${id}/database/${table}/export`,
 };
 
 export const publicApi = {

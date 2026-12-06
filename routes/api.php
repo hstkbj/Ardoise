@@ -12,6 +12,7 @@ use App\Http\Controllers\Api\V1\Platform\PlanController;
 use App\Http\Controllers\Api\V1\Platform\PlatformAuthController;
 use App\Http\Controllers\Api\V1\Platform\PlatformController;
 use App\Http\Controllers\Api\V1\Platform\TenantController;
+use App\Http\Controllers\Api\V1\Platform\TenantDatabaseController;
 use App\Http\Controllers\Api\V1\Platform\TicketController;
 use App\Http\Controllers\Api\V1\Tenant;
 use Illuminate\Support\Facades\Route;
@@ -86,6 +87,11 @@ Route::prefix('platform')->middleware('central')->group(function () {
         Route::post('tenants/{tenant}/activate', [TenantController::class, 'activate']);
         Route::post('tenants/{tenant}/resend-credentials', [TenantController::class, 'resendCredentials']);
         Route::get('tenants/{tenant}/stats', [TenantController::class, 'stats']);
+        // Explorateur de la base d'une école (lecture seule, secrets masqués)
+        Route::get('tenants/{tenant}/database', [TenantDatabaseController::class, 'tables']);
+        Route::get('tenants/{tenant}/database/export', [TenantDatabaseController::class, 'exportAll']);
+        Route::get('tenants/{tenant}/database/{table}', [TenantDatabaseController::class, 'rows'])->where('table', '[A-Za-z0-9_]+');
+        Route::get('tenants/{tenant}/database/{table}/export', [TenantDatabaseController::class, 'exportTable'])->where('table', '[A-Za-z0-9_]+');
         Route::apiResource('tenants', TenantController::class);
 
         Route::apiResource('plans', PlanController::class);

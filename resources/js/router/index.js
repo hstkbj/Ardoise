@@ -59,6 +59,7 @@ const p = {
   platformDashboard: () => import('@/pages/superadmin/PlatformDashboardPage.vue'),
   analytics: () => import('@/pages/superadmin/AnalyticsPage.vue'),
   plans: () => import('@/pages/superadmin/PlansPage.vue'),
+  tenantDatabase: () => import('@/pages/superadmin/TenantDatabasePage.vue'),
 };
 
 const A = '/admin';
@@ -164,6 +165,7 @@ const routes = [
       { path: 'dashboard', component: p.platformDashboard, meta: { title: 'Plateforme' } },
       { path: 'analytics', component: p.analytics, meta: { title: 'Statistiques' } },
       ...resourceRoutes('usage', 'platform/usage', { base: `${S}/usage`, only: ['index'] }),
+      { path: 'tenants/:id(\\d+)/database', component: p.tenantDatabase, meta: { title: 'Base de données de l’école' } },
       ...resourceRoutes('tenants', 'platform/tenants', { base: `${S}/tenants` }),
       ...resourceRoutes('demo-requests', 'platform/demo-requests', { base: `${S}/demo-requests`, only: ['index'] }),
       ...resourceRoutes('schools', 'platform/schools', { base: `${S}/schools`, only: ['index'] }),

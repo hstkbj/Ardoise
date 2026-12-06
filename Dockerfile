@@ -24,7 +24,7 @@ RUN composer dump-autoload --no-dev --optimize --no-scripts --ignore-platform-re
 # --- Étape 3 : image finale ---------------------------------------------------
 FROM php:8.4-fpm-alpine AS app
 
-RUN apk add --no-cache nginx supervisor mariadb-client gzip \
+RUN apk add --no-cache nginx supervisor mariadb-client postgresql-client gzip \
         icu-libs libzip libpng libjpeg-turbo freetype libpq \
     && apk add --no-cache --virtual .build-deps $PHPIZE_DEPS \
         icu-dev libzip-dev libpng-dev \
