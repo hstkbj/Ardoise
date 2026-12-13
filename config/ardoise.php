@@ -97,6 +97,17 @@ return [
         'group' => 4,
     ],
 
+    'whatsapp' => [
+        // log (développement) | twilio
+        'driver' => env('WHATSAPP_DRIVER', 'log'),
+        'default_country_code' => env('WHATSAPP_DEFAULT_COUNTRY_CODE', env('SMS_DEFAULT_COUNTRY_CODE', '229')),
+        'twilio' => [
+            'sid' => env('WHATSAPP_TWILIO_SID'),
+            'token' => env('WHATSAPP_TWILIO_TOKEN'),
+            'from' => env('WHATSAPP_TWILIO_FROM'),
+        ],
+    ],
+
     'sms' => [
         // log (développement) | http (passerelle générique) | orange | twilio | africastalking
         'driver' => env('SMS_DRIVER', 'log'),

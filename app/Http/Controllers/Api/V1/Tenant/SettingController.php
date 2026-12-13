@@ -36,7 +36,7 @@ class SettingController extends Controller
             'remove_files' => 'nullable|array', 'remove_files.*' => 'in:second_logo,signature,stamp,watermark_image',
         ],
         'notifications' => ['absence_notify' => 'nullable|in:immediate,daily,never', 'sms_sender' => 'nullable|string|max:11'],
-        'notification_rules' => ['rules' => 'required|array', 'rules.*.recipients' => 'present|array', 'rules.*.recipients.*' => 'string', 'rules.*.channels' => 'present|array', 'rules.*.channels.*' => 'in:in_app,email,sms,push'],
+        'notification_rules' => ['rules' => 'required|array', 'rules.*.recipients' => 'present|array', 'rules.*.recipients.*' => 'string', 'rules.*.channels' => 'present|array', 'rules.*.channels.*' => 'in:in_app,email,sms,whatsapp,push'],
         'online_payments' => ['enabled' => 'required|in:yes,no', 'environment' => 'required|in:sandbox,live', 'public_key' => 'nullable|string|max:200', 'secret_key' => 'nullable|string|max:200', 'webhook_secret' => 'nullable|string|max:200'],
         'finance' => ['currency' => 'nullable|in:XOF,XAF,GNF', 'receipt_prefix' => 'nullable|string|max:10', 'methods' => 'nullable|array', 'late_after_days' => 'nullable|integer|min:0|max:365', 'report_card_unpaid_rule' => 'nullable|in:off,warn,block', 'report_card_unpaid_days' => 'nullable|integer|min:0|max:365'],
     ];
@@ -83,9 +83,11 @@ class SettingController extends Controller
 
             $values['rules'] = array_intersect_key($values['rules'], NotificationEvents::EVENTS);
 
-            if (! tenant()?->hasFeature('sms')) {
-                $values['rules'] = array_map(function ($rule) {
-                    $rule['channels'] = array_values(array_diff($rule['channels'] ?? [], ['sms']));
+            $blocked = array_values(array_filter(['sms', 'whatsapp'], fn ($feature) => ! tenant()?->hasFeature($feature)));
+
+            if ($blocked) {
+                $values['rules'] = array_map(function ($rule) use ($blocked) {
+                    $rule['channels'] = array_values(array_diff($rule['channels'] ?? [], $blocked));
 
                     return $rule;
                 }, $values['rules']);
@@ -123,7 +125,7 @@ class SettingController extends Controller
     {
         return match ($section) {
             SchoolFedaPay::SECTION => SchoolFedaPay::forDisplay($values) + ['available' => tenant()->hasFeature('online_payments')],
-            'notification_rules' => ['rules' => NotificationEvents::rules(), 'catalog' => NotificationEvents::catalog(), 'sms_available' => tenant()->hasFeature('sms')],
+            'notification_rules' => ['rules' => NotificationEvents::rules(), 'catalog' => NotificationEvents::catalog(), 'sms_available' => tenant()->hasFeature('sms'), 'whatsapp_available' => tenant()->hasFeature('whatsapp')],
             default => $values,
         };
     }

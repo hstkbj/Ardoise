@@ -821,6 +821,8 @@ export const RESOURCES = {
           { key: 'max_schools', label: "Nombre max. d'établissements", type: 'number' },
           { key: 'max_students', label: "Nombre max. d'élèves", type: 'number' },
           { key: 'max_users', label: "Nombre max. d'utilisateurs", type: 'number' },
+          { key: 'sms_quota', label: 'SMS inclus par mois', type: 'number', hint: 'Vide = illimité, 0 = aucun envoi. Au-delà, le SMS n’est plus envoyé (les autres canaux continuent).' },
+          { key: 'whatsapp_quota', label: 'Messages WhatsApp inclus par mois', type: 'number', hint: 'Vide = illimité, 0 = aucun envoi. Exige le module « Notifications WhatsApp » ci-dessous.' },
         ],
       },
       {

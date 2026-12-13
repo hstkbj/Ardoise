@@ -33,6 +33,7 @@ class BillingController extends Controller
             'school' => ['name' => $tenant->name, 'code' => $tenant->code, 'domain' => $tenant->primaryDomain()],
             'subscription' => $this->billing->summary($tenant),
             'usage' => $limits->usage(),
+            'messages' => app(\App\Services\MessageQuota::class)->summary($tenant),
             'modules' => PlanFeatures::options(),
             'plans' => Plan::where('status', 'active')->orderByRaw('price is null')->orderBy('price')->get()->map(fn (Plan $plan) => [
                 'id' => $plan->id,
@@ -41,7 +42,7 @@ class BillingController extends Controller
                 'price' => $plan->price,
                 'period' => $plan->period,
                 'features' => PlanFeatures::fromLegacy($plan->features ?? []),
-                'limits' => ['schools' => $plan->max_schools, 'students' => $plan->max_students, 'users' => $plan->max_users],
+                'limits' => ['schools' => $plan->max_schools, 'students' => $plan->max_students, 'users' => $plan->max_users, 'sms' => $plan->sms_quota, 'whatsapp' => $plan->whatsapp_quota],
                 'current' => $plan->id === $tenant->plan_id,
             ]),
             'payments' => SubscriptionPayment::with('plan')->where('tenant_id', $tenant->id)->latest()->limit(20)->get()->map(fn (SubscriptionPayment $p) => $this->presentPayment($p)),

@@ -77,7 +77,9 @@ const usageRows = computed(() => [
   { key: 'students', label: 'Élèves actifs' },
   { key: 'users', label: 'Comptes (hors parents)' },
   { key: 'schools', label: 'Établissements' },
-].map((r) => ({ ...r, used: data.value?.usage[r.key] ?? 0, limit: sub.value?.limits[r.key] ?? null })));
+].map((r) => ({ ...r, used: data.value?.usage[r.key] ?? 0, limit: sub.value?.limits[r.key] ?? null })).concat(
+  (data.value?.messages ?? []).filter((m) => m.enabled).map((m) => ({ key: m.channel, label: `${m.label} ce mois-ci`, used: m.used, limit: m.quota })),
+));
 
 // Paiement
 const selected = ref(null);

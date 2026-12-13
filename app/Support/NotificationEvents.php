@@ -52,6 +52,7 @@ final class NotificationEvents
         'in_app' => 'Application',
         'email' => 'E-mail',
         'sms' => 'SMS',
+        'whatsapp' => 'WhatsApp',
         'push' => 'Push (app parents)',
     ];
 

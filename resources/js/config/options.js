@@ -59,6 +59,7 @@ export const OPTIONS = reactive({
     { value: 'in_app', label: 'In-app' },
     { value: 'email', label: 'E-mail' },
     { value: 'sms', label: 'SMS' },
+    { value: 'whatsapp', label: 'WhatsApp' },
     { value: 'push', label: 'Push' },
   ],
   priorities: [
@@ -80,6 +81,7 @@ export const OPTIONS = reactive({
     { value: 'finance', label: 'Frais et paiements' },
     { value: 'online_payments', label: 'Paiement en ligne des frais (FedaPay)' },
     { value: 'sms', label: 'Notifications SMS' },
+    { value: 'whatsapp', label: 'Notifications WhatsApp' },
     { value: 'documents', label: 'Documents' },
     { value: 'analytics', label: 'Tableaux de bord consolidés' },
     { value: 'priority_support', label: 'Support prioritaire' },

@@ -81,7 +81,7 @@ class AnnouncementController extends Controller
             ->when($announcement->campus_id && ! $announcement->class_room_id, fn ($q) => $q->whereHas('currentEnrollment.classRoom', fn ($c) => $c->where('campus_id', $announcement->campus_id)))
             ->pluck('id');
 
-        $allowed = tenant()?->hasFeature('sms') ? ['in_app', 'email', 'sms'] : ['in_app', 'email'];
+        $allowed = array_values(array_filter(['in_app', 'email', 'sms', 'whatsapp'], fn ($c) => in_array($c, ['in_app', 'email'], true) || tenant()?->hasFeature($c)));
         $channels = array_values(array_intersect($allowed, $announcement->channels ?: ['in_app']));
         $body = mb_substr(strip_tags($announcement->body), 0, 160);
         $parents = collect();
@@ -106,7 +106,7 @@ class AnnouncementController extends Controller
             'audiences' => ['nullable', 'array'],
             'audiences.*' => [Rule::in(['school', 'class', 'teachers', 'parents', 'students'])],
             'channels' => ['nullable', 'array'],
-            'channels.*' => [Rule::in(['in_app', 'email', 'sms', 'push'])],
+            'channels.*' => [Rule::in(['in_app', 'email', 'sms', 'whatsapp', 'push'])],
             'school_id' => ['nullable', 'integer', 'exists:tenant.campuses,id'],
             'class_id' => ['nullable', 'integer', 'exists:tenant.class_rooms,id'],
             'status' => ['nullable', Rule::in(['draft', 'published'])],

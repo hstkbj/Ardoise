@@ -13,6 +13,9 @@ use App\Services\Sms\LogSmsGateway;
 use App\Services\Sms\OrangeSmsGateway;
 use App\Services\Sms\SmsGateway;
 use App\Services\Sms\TwilioSmsGateway;
+use App\Services\WhatsApp\LogWhatsAppGateway;
+use App\Services\WhatsApp\TwilioWhatsAppGateway;
+use App\Services\WhatsApp\WhatsAppGateway;
 use App\Tenancy\QueueTenancy;
 use App\Tenancy\TenantManager;
 use App\Tenancy\TenantResolver;
@@ -50,6 +53,12 @@ class AppServiceProvider extends ServiceProvider
                 'africastalking' => new AfricasTalkingSmsGateway((array) config('ardoise.sms.africastalking'), $sender),
                 default => new LogSmsGateway,
             };
+        });
+
+        // Fournisseur WhatsApp (WHATSAPP_DRIVER)
+        $this->app->singleton(WhatsAppGateway::class, fn () => match (config('ardoise.whatsapp.driver')) {
+            'twilio' => new TwilioWhatsAppGateway((array) config('ardoise.whatsapp.twilio')),
+            default => new LogWhatsAppGateway,
         });
     }
 

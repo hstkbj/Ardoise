@@ -83,6 +83,12 @@ class User extends Authenticatable
         return $this->phone ?? $this->parentProfile?->phone;
     }
 
+    /** Numéro utilisé pour WhatsApp (le même que pour les SMS). */
+    public function routeNotificationForWhatsapp(): ?string
+    {
+        return $this->routeNotificationForSms();
+    }
+
     public function roleKeys(): array
     {
         return $this->relationLoaded('roles') ? $this->roles->pluck('key')->all() : $this->roles()->pluck('key')->all();

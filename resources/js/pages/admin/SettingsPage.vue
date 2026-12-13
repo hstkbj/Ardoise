@@ -260,6 +260,7 @@ async function save() {
       <div v-if="tab === 'notification_rules' && values.rules" class="space-y-6">
         <p class="text-sm text-muted">Choisissez qui est prévenu pour chaque événement, et par quel canal. Les notifications partent en arrière-plan. Les annonces ont leurs propres destinataires, choisis à la publication.</p>
         <p v-if="!values._extra.sms_available" class="rounded-xl bg-ground p-3 text-xs text-muted">Les SMS ne sont pas inclus dans votre abonnement : ce canal est ignoré.</p>
+        <p v-if="!values._extra.whatsapp_available" class="rounded-xl bg-ground p-3 text-xs text-muted">WhatsApp n’est pas inclus dans votre abonnement : ce canal est ignoré.</p>
         <fieldset v-for="(events, group) in ruleGroups" :key="group" :disabled="readOnly" class="space-y-3">
           <legend class="text-xs font-semibold tracking-wide text-subtle uppercase">{{ group }}</legend>
           <div v-for="e in events" :key="e.key" class="rounded-xl border border-line p-4">
@@ -271,7 +272,7 @@ async function save() {
             </div>
             <div class="mt-3 flex flex-wrap items-center gap-4 border-t border-line-soft pt-3 text-[13px]" role="group" :aria-label="`Canaux : ${e.label}`">
               <span class="text-xs text-subtle">Canaux</span>
-              <label v-for="c in values._extra.catalog.channels" :key="c.value" class="flex items-center gap-1.5" :class="c.value === 'sms' && !values._extra.sms_available ? 'opacity-50' : ''">
+              <label v-for="c in values._extra.catalog.channels" :key="c.value" class="flex items-center gap-1.5" :class="(c.value === 'sms' && !values._extra.sms_available) || (c.value === 'whatsapp' && !values._extra.whatsapp_available) ? 'opacity-50' : ''">
                 <input type="checkbox" class="size-4 accent-brand-600" :checked="values.rules[e.key].channels.includes(c.value)" @change="toggleRule(e.key, 'channels', c.value)" />{{ c.label }}
               </label>
             </div>

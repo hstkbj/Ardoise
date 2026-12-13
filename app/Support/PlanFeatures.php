@@ -20,6 +20,7 @@ final class PlanFeatures
         'finance' => 'Frais et paiements',
         'online_payments' => 'Paiement en ligne des frais (FedaPay)',
         'sms' => 'Notifications SMS',
+        'whatsapp' => 'Notifications WhatsApp',
         'documents' => 'Documents',
         'analytics' => 'Tableaux de bord consolidés',
         'priority_support' => 'Support prioritaire',

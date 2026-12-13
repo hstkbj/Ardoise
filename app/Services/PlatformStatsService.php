@@ -67,7 +67,7 @@ class PlatformStatsService
             return null;
         }
 
-        $data['sms_sent'] = (int) Cache::get('sms-count:'.$tenant->id.':'.now()->format('Y-m'), 0);
+        $data['sms_sent'] = max((int) Cache::get('sms-count:'.$tenant->id.':'.now()->format('Y-m'), 0), app(\App\Services\MessageQuota::class)->used($tenant, 'sms'));
 
         return UsageSnapshot::updateOrCreate(['tenant_id' => $tenant->id, 'date' => now()->toDateString()], $data);
     }
